@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offcut Ledger · Board planner</title>
+<meta name="description" content="Compare an exact cut map with first fit, check every millimetre, and see where changing the kerf changes the result.">
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script><script defer src="ui.js"></script>
+</head>
+<body>
+<header><div class="shell brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>Offcut Ledger</b><span class="stamp">Board planner</span><span class="offline">Works offline</span></div></header>
+<main class="shell">
+<div class="intro"><div><p class="eyebrow">Material planning / 01</p><h1>Before you open another board.</h1></div><p>Compare the same order two ways. See what stays on the shelf and how much is too short to keep.</p></div>
+<div class="workspace">
+<form id="controls" novalidate>
+<div class="row"><h2>Cut list</h2><button id="reset" type="button" class="plain">Reset example</button></div>
+<p class="hint">All measurements in whole millimetres.</p>
+<div class="pair"><label>Stock length <input id="length" value="990" type="text" inputmode="numeric"></label><label>Kerf <input id="kerf" value="3" type="text" inputmode="numeric" aria-describedby="kerfhelp"></label></div>
+<label>Kerf allowance<select id="mode"><option value="per">One per piece</option><option value="between">Between pieces only</option></select></label>
+<p id="kerfhelp" class="hint">Reserve a cut after every part, including the last one.</p>
+<label>Finished lengths<textarea id="cuts" rows="3" spellcheck="false" aria-describedby="cuthelp">585, 490, 290, 195, 195, 195</textarea></label>
+<p id="cuthelp" class="hint">One length per part, separated by commas or line breaks. Up to 16 pieces.</p>
+<label>Keep offcuts from <input id="minKeep" type="text" inputmode="numeric" value="150"></label>
+<p class="hint">Long enough to keep does not mean reused.</p>
+<button class="primary" id="plan" type="submit">Compare plans</button>
+<p id="error" role="alert"></p>
+<div class="try"><p class="eyebrow">Try a boundary case</p><div class="pills"><button type="button" id="wide">15 mm kerf</button><button type="button" id="tight">Tight fit</button></div></div>
+</form>
+<div>
+<p id="announce" role="status" class="sr"></p>
+<section id="results" aria-label="Comparison results" hidden>
+<div class="impact"><div><p class="eyebrow" id="job"></p><h2 id="outcome"></h2><p id="summary"></p></div><div class="figure"><strong id="shelf"></strong><span>mm left unopened</span></div></div>
+<div class="maps">
+<div class="row"><h2>Cut maps</h2><span class="small">Same scale · mm</span></div>
+<div class="legend"><span><i class="kept"></i>Keep candidate</span><span><i class="short"></i>Short end</span><span><i class="gap"></i>Kerf</span></div>
+<div id="exact" class="map"></div>
+<div id="baseline" class="map"></div>
+</div>
+<section class="ledger"><div class="row"><h2>Material balance</h2><span class="small">mm</span></div>
+<table><thead><tr><th scope="col">Where it goes</th><th scope="col">First fit ↓</th><th scope="col">Exact</th></tr></thead><tbody id="accounts"></tbody></table>
+<p id="tradeoff" class="hint"></p>
+</section>
+<div class="bound"><h2>How close is the fit?</h2><p id="margin"></p><button class="plain" id="edge" type="button"></button></div>
+<details><summary>Check the math</summary><p id="proof"></p><p>First fit decreasing sorts parts longest first and uses the first board with room. The exact solver considers every subset of the order, minimizing board count, then the fill on the last board. It does not optimize resale value, grain or the number of reusable ends.</p><p>Use equal, defect-free stock only. This estimate ignores trim, tolerances, defects and workholding. Confirm real constraints before cutting. “Between pieces” excludes the last separation on each board and may overstate usable stock.</p></details>
+<div class="actions"><button type="button" id="export">Export CSV</button><button type="button" id="print">Print both plans</button></div>
+</section>
+<p id="placeholder" hidden>Enter a valid order to see both cut maps and the material balance.</p>
+</div></div>
+</main><footer class="shell">Offcut Ledger · One-dimensional stock · Prototype R2 · Your list stays in this browser.</footer>
+</body></html>
